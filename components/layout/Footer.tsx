@@ -6,8 +6,8 @@ const Footer = () => {
   return (
     <footer className="border-t bg-muted/30">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-start justify-between">
-          <div className="col-span-2 md:col-span-1">
+        <div className="grid grid-cols-1 md:flex justify-between gap-8 mb-8">
+          <div className="lg:col-span-1">
             <Link
               href="/"
               className="flex items-center gap-2 font-bold text-lg mb-4"
@@ -19,12 +19,11 @@ const Footer = () => {
               DevBlog is a technical blogging platform designed for the modern
               developer. It provides a collaborative environment where engineers
               can publish in-depth tutorials, share architectural insights, and
-              engage in meaningful discussions to foster professional growth and
-              community learning.
+              engage in meaningful discussions.
             </p>
           </div>
 
-          <div className="flex gap-40">
+          <div className="grid grid-cols-1 gap-10 md:flex md:gap-40">
             <div>
               <h4 className="font-semibold mb-3">Explore</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -108,7 +107,7 @@ const Footer = () => {
             </div>
           </div>
         </div>
-        <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
+        <div className="pt-8 border-t text-center text-sm text-muted-foreground">
           <p>© 2026 DevBlog. Built with ❤️ for developers.</p>
         </div>
       </div>

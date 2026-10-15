@@ -108,12 +108,10 @@ function GuestActions() {
   return (
     <nav className="flex items-center gap-2">
       <Link href={"/login"}>
-        <Button variant={"ghost"} size={"sm"}>
-          Login
-        </Button>
+        <Button variant={"ghost"}>Login</Button>
       </Link>
       <Link href={"/register"}>
-        <Button size={"sm"}>Create Account</Button>
+        <Button>Create Account</Button>
       </Link>
     </nav>
   );
