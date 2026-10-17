@@ -32,6 +32,7 @@ const FeedContainer = ({ tag }: { tag?: string }) => {
         },
         { threshold: 0.1 },
       );
+      if (node) observerRef.current.observe(node);
     },
     [isFetchingNextPage, hasNextPage, fetchNextPage],
   );
@@ -80,13 +81,13 @@ const FeedContainer = ({ tag }: { tag?: string }) => {
 
       {isFetchingNextPage && (
         <div className="flex justify-center py-4">
-          <Spinner />
+          <Spinner className="w-10 h-10 text-gray-400" />
         </div>
       )}
 
       {!hasNextPage && allPosts.length > 0 && (
         <p className="text-center text-muted-foreground py-8">
-          You&aposve reached the end! 🎉
+          You have reached the end! 🎉
         </p>
       )}
     </div>
