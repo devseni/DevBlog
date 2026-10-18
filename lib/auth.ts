@@ -3,7 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "devhub-secret-key-change-in-production",
+  process.env.JWT_SECRET || "DevBlog-secret-key-change-in-production",
 );
 
 export interface JWTPayload {

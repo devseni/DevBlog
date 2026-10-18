@@ -11,11 +11,11 @@ const WelcomeCard = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Welcome to DevHub! 👋</CardTitle>
+        <CardTitle className="text-lg">Welcome to DevBlog! 👋</CardTitle>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         <p className="mb-4">
-          DevHub is a community of developers sharing knowledge, ideas, and
+          DevBlog is a community of developers sharing knowledge, ideas, and
           experiences.
         </p>
         <div className="space-y-2 flex gap-2">

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { register } from "@/features/auth/register";
+import { register } from "@/features/auth/actions/register";
 import { Code2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -40,7 +40,7 @@ const RegisterPage = () => {
             className="flex items-center justify-center gap-2 mb-4"
           >
             <Code2 className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold">DevHub</span>
+            <span className="text-2xl font-bold">DevBlog</span>
           </Link>
           <CardTitle className="text-2xl">Create your account</CardTitle>
           <CardDescription>Join the community of developers</CardDescription>

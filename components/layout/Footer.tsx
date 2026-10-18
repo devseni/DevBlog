@@ -13,7 +13,7 @@ const Footer = () => {
               className="flex items-center gap-2 font-bold text-lg mb-4"
             >
               <Code2 className="h-7 w-7 text-primary" />
-              <span className="text-2xl">DevHub</span>
+              <span className="text-2xl">DevBlog</span>
             </Link>
             <p className="text-sm text-muted-foreground max-w-md text-justify">
               DevBlog is a technical blogging platform designed for the modern
