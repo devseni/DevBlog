@@ -79,7 +79,7 @@ async function HeaderActions() {
   if (!userData) return <GuestActions />;
 
   return (
-    <nav className="flex items-center gap-2">
+    <nav className="flex items-center gap-3">
       <Link href={"/explore"} className="md:hidden">
         <Button variant={"ghost"} size={"icon"}>
           <Search className="h-5 w-5" />
@@ -88,6 +88,12 @@ async function HeaderActions() {
 
       <NotificationBell unreadCount={unreadCount} />
 
+      <Link href={"/dashboard/new"}>
+        <Button variant={"ghost"} size={"icon"}>
+          <PenSquare className="w-5 h-5" />
+        </Button>
+      </Link>
+
       <Link href={`/profile/${userData.username}`}>
         <Avatar className="w-8 h-8">
           <AvatarImage src={userData.avatar || undefined} />
@@ -95,11 +101,7 @@ async function HeaderActions() {
         </Avatar>
       </Link>
 
-      <Link href={"/dashboard/new"}>
-        <Button variant={"ghost"} size={"icon"}>
-          <PenSquare className="w-5 h-5" />
-        </Button>
-      </Link>
+      <Link href="/dashboard">Dashboard</Link>
     </nav>
   );
 }
