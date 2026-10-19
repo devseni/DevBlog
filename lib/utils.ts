@@ -22,10 +22,12 @@ export function formatDate(date: Date | string): string {
     year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
   });
 }
+
 export function truncate(text: string, length: number): string {
   if (text.length <= length) return text;
   return text.slice(0, length).trim() + "...";
 }
+
 export function formatRelativeTime(date: Date | string): string {
   const now = new Date();
   const d = new Date(date);
