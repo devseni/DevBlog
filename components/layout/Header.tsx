@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { notifications, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { and, count, eq } from "drizzle-orm";
-import { Code2, PenSquare, Search } from "lucide-react";
+import { Code2, LayoutGridCircles, PenSquare, Search } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import NotificationBell from "@/features/notifications/components/NotificationBell";
@@ -89,7 +89,7 @@ async function HeaderActions() {
       <NotificationBell unreadCount={unreadCount} />
 
       <Link href={"/dashboard/new"}>
-        <Button variant={"ghost"} size={"icon"}>
+        <Button variant={"ghost"} size={"icon"} title="Create Post">
           <PenSquare className="w-5 h-5" />
         </Button>
       </Link>
@@ -101,7 +101,14 @@ async function HeaderActions() {
         </Avatar>
       </Link>
 
-      <Link href="/dashboard">Dashboard</Link>
+      <Link href="/dashboard" className="hidden md:block">
+        <Button variant={"ghost"}>Dashboard</Button>
+      </Link>
+      <Link href="/dashboard" className="md:hidden">
+        <Button variant={"ghost"} size={"icon"} title="Dashboard">
+          <LayoutGridCircles />
+        </Button>
+      </Link>
     </nav>
   );
 }
