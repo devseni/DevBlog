@@ -1,85 +1,36 @@
-import { Button } from "@/components/ui/button";
-import { logout } from "@/features/auth/actions/logout";
-import {
-  BarChart3,
-  FileText,
-  LayoutDashboard,
-  LogOut,
-  Settings,
-} from "lucide-react";
-import Link from "next/link";
-import React from "react";
+"use client";
 
-function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-[calc(100vh-3.5rem)]">
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r bg-muted/30 p-4">
-        <nav className="space-y-1">
-          <NavLink
-            href="/dashboard"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            Overview
-          </NavLink>
-          <NavLink
-            href="/dashboard/new"
-            icon={<FileText className="h-4 w-4" />}
-          >
-            New Post
-          </NavLink>
-          <NavLink
-            href="/dashboard/analytics"
-            icon={<BarChart3 className="h-4 w-4" />}
-          >
-            Analytics
-          </NavLink>
-          <NavLink
-            href="/dashboard/settings"
-            icon={<Settings className="h-4 w-4" />}
-          >
-            Settings
-          </NavLink>
-        </nav>
+import { Menu } from "lucide-react";
+import React, { useState } from "react";
+import { DashboardSidebar } from "./components/DashboardSidebar";
 
-        <div className="mt-auto pt-4 border-t">
-          <form action={logout}>
-            <Button
-              variant="ghost"
-              className="w-full justify-start"
-              type="submit"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign out
-            </Button>
-          </form>
-        </div>
-      </aside>
-
-      {/* Main content */}
-
-      <div className="flex-1 max-w-full">{children}</div>
-    </div>
-  );
-}
-
-export default DashboardLayout;
-
-function NavLink({
-  href,
-  icon,
+export default function DashboardLayout({
   children,
 }: {
-  href: string;
-  icon: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <Link href={href}>
-      <Button variant="ghost" className="w-full justify-start">
-        {icon}
-        <span className="ml-2">{children}</span>
-      </Button>
-    </Link>
+    <div className="flex min-h-[calc(100vh-3.5rem)]">
+      {/* Mobile menu button - only visible on mobile */}
+      <button
+        className="lg:hidden fixed top-16 right-4 z-50 p-2 rounded-lg bg-background border shadow"
+        onClick={() => setSidebarOpen(true)}
+        aria-label="Open navigation menu"
+        aria-expanded={sidebarOpen}
+      >
+        <Menu className="h-6 w-6" />
+      </button>
+
+      {/* Responsive Sidebar */}
+      <DashboardSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
+
+      {/* Main content */}
+      <div className="flex-1 max-w-full lg:pl-0">{children}</div>
+    </div>
   );
 }

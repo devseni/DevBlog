@@ -7,11 +7,10 @@ import { Suspense } from "react";
 
 async function SidebarContent() {
   const currentUser = await getCurrentUser();
-  if (currentUser) return null;
 
   return (
     <>
-      <WelcomeCard />
+      {!currentUser && <WelcomeCard />}
       <Suspense fallback={<SidebarSkeleton />}>
         <PopularTags />
       </Suspense>

@@ -1,14 +1,15 @@
-import { Suspense } from "react";
 import { db } from "@/db";
 import { notifications, users } from "@/db/schema";
-import { getCurrentUser } from "@/lib/auth";
-import { and, count, eq } from "drizzle-orm";
-import { Code2, LayoutGridCircles, PenSquare, Search } from "lucide-react";
-import Link from "next/link";
-import { Button } from "../ui/button";
 import NotificationBell from "@/features/notifications/components/NotificationBell";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { getCurrentUser } from "@/lib/auth";
 import { getInitials } from "@/lib/utils";
+import { and, count, eq } from "drizzle-orm";
+import { Code2, PenSquare, Search } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
+import MobileDashboardButton from "./MobileDashboardButton";
 
 async function getUserData(userId: string) {
   const [user] = await db
@@ -104,11 +105,7 @@ async function HeaderActions() {
       <Link href="/dashboard" className="hidden md:block">
         <Button variant={"ghost"}>Dashboard</Button>
       </Link>
-      <Link href="/dashboard" className="md:hidden">
-        <Button variant={"ghost"} size={"icon"} title="Dashboard">
-          <LayoutGridCircles />
-        </Button>
-      </Link>
+      <MobileDashboardButton />
     </nav>
   );
 }
