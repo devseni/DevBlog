@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getFeedPage } from "../actions/getFeed";
 
-export function useFeed(tag?: string) {
+export function useFeed(tag?: string, enabled: boolean = true) {
   return useInfiniteQuery({
     queryKey: ["feed", tag],
     queryFn: async ({ pageParam }) => {
@@ -11,5 +11,6 @@ export function useFeed(tag?: string) {
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 5 * 60 * 1000,
+    enabled,
   });
 }

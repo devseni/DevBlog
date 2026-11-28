@@ -51,7 +51,7 @@ const Header = () => {
           <Link href="/explore" className="w-full">
             <div className="flex items-center gap-2 w-full rounded-md border bg-muted/50 px-3 py-2 text-sm text-muted-foreground hover:bg-muted transition-colors">
               <Search className="h-4 w-4" />
-              <span>Search posts, tags, people...</span>
+              <span>Search posts and contents...</span>
             </div>
           </Link>
         </div>

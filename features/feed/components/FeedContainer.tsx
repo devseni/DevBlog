@@ -2,13 +2,46 @@
 
 import { useCallback, useRef } from "react";
 import { useFeed } from "../hooks/useFeed";
+import { useSearch } from "@/features/search/hooks/useSearch";
 import FeedSkeleton from "./FeedSkeleton";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import PostCard from "./PostCard";
 
-const FeedContainer = ({ tag }: { tag?: string }) => {
+interface FeedContainerProps {
+  tag?: string;
+  searchQuery?: string;
+  initialData?: {
+    items: Array<{
+      id: string;
+      title: string;
+      slug: string;
+      excerpt: string | null;
+      coverImage: string | null;
+      likeCount: number;
+      commentCount: number;
+      createdAt: Date;
+      author: { name: string; username: string; avatar: string | null };
+      tags: Array<{ name: string; slug: string; color: string | null }>;
+      isLiked: boolean;
+      isBookmarked: boolean;
+    }>;
+    nextCursor: string | null;
+    hasMore: boolean;
+  };
+}
+
+const FeedContainer = ({
+  tag,
+  searchQuery,
+  initialData,
+}: FeedContainerProps) => {
+  const isSearch = !!searchQuery;
+
+  const feedQuery = useFeed();
+  const searchQueryHook = useSearch(searchQuery || "");
+
   const {
     data,
     fetchNextPage,
@@ -17,7 +50,7 @@ const FeedContainer = ({ tag }: { tag?: string }) => {
     isLoading,
     isError,
     refetch,
-  } = useFeed();
+  } = isSearch ? searchQueryHook : feedQuery;
 
   const observerRef = useRef<IntersectionObserver | null>(null);
   const lastPostRef = useCallback(
@@ -37,9 +70,26 @@ const FeedContainer = ({ tag }: { tag?: string }) => {
     [isFetchingNextPage, hasNextPage, fetchNextPage],
   );
 
-  if (isLoading) return <FeedSkeleton />;
+  // Handle initial data from server
+  const hasInitialData = initialData && initialData.items.length > 0;
+  const combinedData = hasInitialData
+    ? {
+        pages: [
+          {
+            items: initialData.items,
+            nextCursor: initialData.nextCursor,
+            hasMore: initialData.hasMore,
+          },
+        ],
+        pageParams: [null],
+      }
+    : data;
 
-  if (isError) {
+  const isInitialLoading = isLoading && !hasInitialData;
+
+  if (isInitialLoading) return <FeedSkeleton />;
+
+  if (isError && !hasInitialData) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-muted-foreground mb-4">Failed to load posts</p>
@@ -51,9 +101,19 @@ const FeedContainer = ({ tag }: { tag?: string }) => {
     );
   }
 
-  const allPosts = data?.pages.flatMap((page) => page.items) ?? [];
+  const allPosts = combinedData?.pages.flatMap((page) => page.items) ?? [];
 
   if (allPosts.length === 0) {
+    if (isSearch) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <p className="text-xl font-semibold mb-2">No posts found</p>
+          <p className="text-muted-foreground">
+            {`No posts match your search for "${searchQuery}". Try different keywords.`}
+          </p>
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-xl font-semibold mb-2">
