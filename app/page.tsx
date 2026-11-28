@@ -3,6 +3,7 @@ import LeftSidebar from "./components/LeftSidebar";
 import Feed from "./components/Feed";
 import { Props } from "./components/types";
 import RightSidebar from "./components/RightSidebar";
+import FeedSkeleton from "@/features/feed/components/FeedSkeleton";
 
 export default async function Home({ searchParams }: Props) {
   return (
@@ -13,7 +14,7 @@ export default async function Home({ searchParams }: Props) {
 
         {/* Main feed */}
         <div className="lg:col-span-2">
-          <Suspense fallback={<div>Loading feed...</div>}>
+          <Suspense fallback={<FeedSkeleton />}>
             <Feed searchParams={searchParams} />
           </Suspense>
         </div>

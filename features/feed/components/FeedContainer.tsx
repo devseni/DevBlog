@@ -37,10 +37,10 @@ const FeedContainer = ({
   searchQuery,
   initialData,
 }: FeedContainerProps) => {
-  const isSearch = !!searchQuery;
+  const isSearch = !!searchQuery || !!tag;
 
-  const feedQuery = useFeed();
-  const searchQueryHook = useSearch(searchQuery || "");
+  const feedQuery = useFeed(tag, !isSearch);
+  const searchQueryHook = useSearch(searchQuery || "", tag);
 
   const {
     data,
@@ -71,7 +71,7 @@ const FeedContainer = ({
   );
 
   // Handle initial data from server
-  const hasInitialData = initialData && initialData.items.length > 0;
+  const hasInitialData = initialData !== undefined;
   const combinedData = hasInitialData
     ? {
         pages: [
@@ -104,25 +104,33 @@ const FeedContainer = ({
   const allPosts = combinedData?.pages.flatMap((page) => page.items) ?? [];
 
   if (allPosts.length === 0) {
-    if (isSearch) {
+    if (searchQuery) {
       return (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-xl font-semibold mb-2">No posts found</p>
           <p className="text-muted-foreground">
-            {`No posts match your search for "${searchQuery}". Try different keywords.`}
+            {tag
+              ? `No posts match your search for "${searchQuery}" in #${tag}. Try different keywords.`
+              : `No posts match your search for "${searchQuery}". Try different keywords.`}
+          </p>
+        </div>
+      );
+    }
+    if (tag) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <p className="text-xl font-semibold mb-2">No posts found</p>
+          <p className="text-muted-foreground">
+            There are no posts related to #{tag}.
           </p>
         </div>
       );
     }
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-xl font-semibold mb-2">
-          {tag ? "No posts found" : "No posts yet"}
-        </p>
+        <p className="text-xl font-semibold mb-2">No posts yet</p>
         <p className="text-muted-foreground">
-          {tag
-            ? `There are no posts related to this tag.`
-            : "Be the first to share something with the community!"}
+          Be the first to share something with the community!
         </p>
       </div>
     );

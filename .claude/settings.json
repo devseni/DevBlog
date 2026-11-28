@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(curl -s \"http://localhost:3000/explore?q=Building\")"
+      "Bash(curl -s \"http://localhost:3000/explore?q=Building\")",
+      "Bash(curl -s \"http://localhost:3000/explore?tag=nodejs\")",
+      "Bash(curl -s \"http://localhost:3000/explore?q=post&tag=react\")",
+      "Bash(curl -s \"http://localhost:3000/?tag=nodejs\")",
+      "Bash(curl -s \"http://localhost:3000/explore?q=hello&tag=nodejs\")",
+      "Bash(curl -s \"http://localhost:3000/explore?tag=nonexistent\")",
+      "Bash(curl -s \"http://localhost:3000/explore?q=nonexistentsearch\")",
+      "Bash(curl -s \"http://localhost:3000/explore?q=test&tag=nodejs\")",
+      "Bash(curl -s \"http://localhost:3000/explore?q=post&tag=nonexistent\")",
+      "Bash(curl -s \"http://localhost:3000/explore\")"
     ]
   }
 }

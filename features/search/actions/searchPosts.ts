@@ -5,51 +5,86 @@ import { bookmarks, likes, posts, postTags, tags, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { and, desc, eq, ilike, inArray, lt, or, sql } from "drizzle-orm";
 
+function escapeLikePattern(value: string): string {
+  return value.replace(/[%_\\]/g, "\\$&");
+}
+
 export async function searchPostsPage(
   cursor: string | null,
   limit: number = 10,
-  query: string,
+  query: string = "",
+  tagFilter?: string,
 ) {
   try {
+    const safeLimit = Math.min(Math.max(limit, 1), 50);
     const currentUser = await getCurrentUser();
 
-    let cursorDate: string | undefined;
+    let cursorDate: Date | undefined;
     let cursorId: string | undefined;
+
     if (cursor) {
-      const parts = cursor.split("__");
-      cursorDate = parts[0];
-      cursorId = parts[1];
+      const [rawDate, rawId] = cursor.split("__");
+      const parsedDate = rawDate ? new Date(rawDate) : undefined;
+      if (parsedDate && !Number.isNaN(parsedDate.getTime()) && rawId) {
+        cursorDate = parsedDate;
+        cursorId = rawId;
+      }
     }
 
-    const cursorCondition = cursor
+    const cursorCondition =
+      cursorDate && cursorId
+        ? or(
+            lt(posts.createdAt, cursorDate),
+            and(
+              sql`${posts.createdAt} = ${cursorDate}::timestamptz`,
+              lt(posts.id, cursorId),
+            ),
+          )
+        : undefined;
+
+    let postIdsFromTag: string[] | null = null;
+
+    if (tagFilter) {
+      const tagResult = await db
+        .select({ id: tags.id })
+        .from(tags)
+        .where(eq(tags.slug, tagFilter))
+        .limit(1);
+
+      if (tagResult.length === 0) {
+        return { items: [], nextCursor: null, hasMore: false };
+      }
+
+      const tagId = tagResult[0].id;
+      const postsWithTag = await db
+        .select({ postId: postTags.postId })
+        .from(postTags)
+        .where(eq(postTags.tagId, tagId));
+
+      postIdsFromTag = postsWithTag.map((p) => p.postId);
+
+      if (postIdsFromTag.length === 0) {
+        return { items: [], nextCursor: null, hasMore: false };
+      }
+    }
+
+    const trimmedQuery = query.trim();
+    const escapedQuery = trimmedQuery ? escapeLikePattern(trimmedQuery) : "";
+
+    const searchCondition = escapedQuery
       ? or(
-          lt(posts.createdAt, new Date(cursorDate!)),
-          and(
-            sql`${posts.createdAt} = ${new Date(cursorDate!)}::timestamptz`,
-            lt(posts.id, cursorId!),
-          ),
+          ilike(posts.title, `%${escapedQuery}%`),
+          ilike(posts.excerpt, `%${escapedQuery}%`),
+          ilike(posts.content, `%${escapedQuery}%`),
         )
       : undefined;
 
-    const searchCondition = query
-      ? or(
-          ilike(posts.title, `%${query}%`),
-          ilike(posts.excerpt, `%${query}%`),
-          ilike(posts.content, `%${query}%`),
-        )
-      : undefined;
-
-    const conditions: (typeof cursorCondition | typeof searchCondition)[] = [
+    const conditions = [
       eq(posts.status, "published"),
+      ...(cursorCondition ? [cursorCondition] : []),
+      ...(searchCondition ? [searchCondition] : []),
+      ...(postIdsFromTag ? [inArray(posts.id, postIdsFromTag)] : []),
     ];
-
-    if (cursorCondition) {
-      conditions.push(cursorCondition);
-    }
-
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
 
     const postsList = await db
       .select({
@@ -69,12 +104,11 @@ export async function searchPostsPage(
       .from(posts)
       .innerJoin(users, eq(posts.authorId, users.id))
       .where(and(...conditions))
-      .orderBy(desc(posts.createdAt))
-      .limit(limit + 1);
+      .orderBy(desc(posts.createdAt), desc(posts.id))
+      .limit(safeLimit + 1);
 
-    const hasMore = postsList.length > limit;
+    const hasMore = postsList.length > safeLimit;
     const items = hasMore ? postsList.slice(0, -1) : postsList;
-
     const postIds = items.map((p) => p.id);
 
     const postTagsData =
@@ -91,8 +125,8 @@ export async function searchPostsPage(
             .where(inArray(postTags.postId, postIds))
         : [];
 
-    let userLikes: string[] = [];
-    let userBookmarks: string[] = [];
+    const likedPostIds = new Set<string>();
+    const bookmarkedPostIds = new Set<string>();
 
     if (currentUser && postIds.length > 0) {
       const [likesData, bookmarksData] = await Promise.all([
@@ -116,8 +150,23 @@ export async function searchPostsPage(
           ),
       ]);
 
-      userLikes = likesData.map((l) => l.postId);
-      userBookmarks = bookmarksData.map((b) => b.postId);
+      for (const l of likesData) likedPostIds.add(l.postId);
+      for (const b of bookmarksData) bookmarkedPostIds.add(b.postId);
+    }
+
+    const tagsByPostId = new Map<
+      string,
+      { name: string; slug: string; color: string | null }[]
+    >();
+
+    for (const row of postTagsData) {
+      const existing = tagsByPostId.get(row.postId) ?? [];
+      existing.push({
+        name: row.tagName,
+        slug: row.tagSlug,
+        color: row.tagColor,
+      });
+      tagsByPostId.set(row.postId, existing);
     }
 
     const formattedItems = items.map((post) => ({
@@ -134,20 +183,16 @@ export async function searchPostsPage(
         username: post.authorUsername,
         avatar: post.authorAvatar,
       },
-      tags: postTagsData
-        .filter((t) => t.postId === post.id)
-        .map((t) => ({
-          name: t.tagName,
-          slug: t.tagSlug,
-          color: t.tagColor,
-        })),
-      isLiked: userLikes.includes(post.id),
-      isBookmarked: userBookmarks.includes(post.id),
+      tags: tagsByPostId.get(post.id) ?? [],
+      isLiked: likedPostIds.has(post.id),
+      isBookmarked: bookmarkedPostIds.has(post.id),
     }));
 
-    const nextCursor = hasMore
-      ? `${items[items.length - 1].createdAt.toISOString()}__${items[items.length - 1].id}`
-      : null;
+    const lastItem = items[items.length - 1];
+    const nextCursor =
+      hasMore && lastItem
+        ? `${lastItem.createdAt.toISOString()}__${lastItem.id}`
+        : null;
 
     return {
       items: formattedItems,

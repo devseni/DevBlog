@@ -2,10 +2,16 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useCallback, FormEvent } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function SearchHeader({ initialQuery }: { initialQuery: string }) {
+export function SearchHeader({
+  initialQuery,
+  initialTag,
+}: {
+  initialQuery: string;
+  initialTag?: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
@@ -25,10 +31,16 @@ export function SearchHeader({ initialQuery }: { initialQuery: string }) {
     [router, searchParams, query],
   );
 
-  const handleClear = useCallback(() => {
+  const handleClearQuery = useCallback(() => {
     setQuery("");
     const params = new URLSearchParams(searchParams.toString());
     params.delete("q");
+    router.push(`/explore?${params.toString()}`);
+  }, [router, searchParams]);
+
+  const handleClearTag = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("tag");
     router.push(`/explore?${params.toString()}`);
   }, [router, searchParams]);
 
@@ -56,18 +68,50 @@ export function SearchHeader({ initialQuery }: { initialQuery: string }) {
             variant="ghost"
             size="icon"
             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            onClick={handleClear}
+            onClick={handleClearQuery}
             aria-label="Clear search"
           >
             <X className="h-5 w-5" />
           </Button>
         )}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground text-center">
-        {initialQuery
-          ? `Showing results for "${initialQuery}"`
-          : "Search for posts by title, content, or tags"}
-      </p>
+
+      {/* Active filters display */}
+      {(initialQuery || initialTag) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 justify-center">
+          {initialQuery && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground">
+              <Search className="h-3 w-3" />
+              {`"${initialQuery}"`}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="p-0 h-4 w-4"
+                onClick={handleClearQuery}
+                aria-label="Remove search query"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </span>
+          )}
+          {initialTag && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-medium bg-secondary text-secondary-foreground">
+              <Tag className="h-3 w-3" />#{initialTag}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="p-0 h-4 w-4"
+                onClick={handleClearTag}
+                aria-label={`Remove tag filter #${initialTag}`}
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </span>
+          )}
+        </div>
+      )}
     </form>
   );
 }

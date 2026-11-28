@@ -4,7 +4,12 @@ import { desc } from "drizzle-orm";
 import { Hash } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "../../components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 async function PopularTags() {
   const popularTags = await db
