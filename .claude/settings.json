@@ -10,7 +10,10 @@
       "Bash(curl -s \"http://localhost:3000/explore?q=nonexistentsearch\")",
       "Bash(curl -s \"http://localhost:3000/explore?q=test&tag=nodejs\")",
       "Bash(curl -s \"http://localhost:3000/explore?q=post&tag=nonexistent\")",
-      "Bash(curl -s \"http://localhost:3000/explore\")"
+      "Bash(curl -s \"http://localhost:3000/explore\")",
+      "Bash(curl -s \"http://localhost:3000/\")",
+      "Bash(curl -s \"http://localhost:3000/explore?tag=react\")",
+      "Bash(npx tsx *)"
     ]
   }
 }

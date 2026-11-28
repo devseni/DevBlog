@@ -12,6 +12,7 @@ import {
   notifications,
 } from "./schema";
 import bcrypt from "bcryptjs";
+import { count, eq } from "drizzle-orm";
 
 async function seed() {
   console.log("🌱 Starting database seed...");
@@ -41,7 +42,7 @@ async function seed() {
       name: "Alice Johnson",
       password: hashedPassword,
       bio: "Full-stack developer passionate about React and Node.js",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=alice",
+      avatar: "https://thispersonnotexist.org/downloadimage/Ac3RhdGljL21hbi94c2VlZDMwOTYuanBlZw==",
       website: "https://alice.dev",
       location: "San Francisco, CA",
       role: "admin",
@@ -57,7 +58,7 @@ async function seed() {
       name: "Bob Smith",
       password: hashedPassword,
       bio: "Backend engineer specializing in databases",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bob",
+      avatar: "https://thispersonnotexist.org/downloadimage/Ac3RhdGljL21hbi9zZWVkNDQ2MjAuanBlZw==",
       website: "https://bobsmith.io",
       location: "New York, NY",
       role: "user",
@@ -73,7 +74,7 @@ async function seed() {
       name: "Charlie Brown",
       password: hashedPassword,
       bio: "Frontend enthusiast and UI/UX designer",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=charlie",
+      avatar: "https://thispersonnotexist.org/downloadimage/Ac3RhdGljL21hbi9zZWVkMzEzMDEuanBlZw==",
       location: "London, UK",
       role: "user",
       isVerified: false,
@@ -88,7 +89,7 @@ async function seed() {
       name: "Diana Prince",
       password: hashedPassword,
       bio: "DevOps engineer and cloud architect",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=diana",
+      avatar: "https://thispersonnotexist.org/downloadimage/Ac3RhdGljL3dvbWFuL3NlZWQ1MjQ4Ni5qcGVn",
       website: "https://diana.cloud",
       location: "Berlin, Germany",
       role: "user",
@@ -104,7 +105,7 @@ async function seed() {
       name: "Eve Davis",
       password: hashedPassword,
       bio: "Mobile developer and open source contributor",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=eve",
+      avatar: "https://thispersonnotexist.org/downloadimage/Ac3RhdGljL3dvbWFuL3NlZWQ0MTY4OC5qcGVn",
       location: "Toronto, Canada",
       role: "user",
       isVerified: false,
@@ -1385,6 +1386,21 @@ sdk.start();
   await db.insert(postTags).values(postTagValues);
 
   console.log("✅ Created post-tag relationships");
+
+  // ==================== UPDATE TAG POST COUNTS ====================
+  console.log("📊 Updating tag post counts...");
+  for (const tag of allTags) {
+    const tagId = tag[0].id;
+    const [tagCount] = await db
+      .select({ count: count() })
+      .from(postTags)
+      .where(eq(postTags.tagId, tagId));
+    await db
+      .update(tags)
+      .set({ postCount: tagCount?.count || 0 })
+      .where(eq(tags.id, tagId));
+  }
+  console.log("✅ Updated tag post counts");
 
   // ==================== COMMENTS ====================
   console.log("💬 Creating comments...");
