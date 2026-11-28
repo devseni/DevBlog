@@ -217,3 +217,22 @@ function CommentsSkeleton() {
 
 export default PostPage;
 export const instant = false;
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const [post] = await db
+    .select({
+      title: posts.title,
+      excerpt: posts.excerpt,
+    })
+    .from(posts)
+    .where(eq(posts.slug, slug))
+    .limit(1);
+
+  if (!post) return { title: "Post not found" };
+
+  return {
+    title: post.title,
+    description: post.excerpt,
+  };
+}

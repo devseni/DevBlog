@@ -1,9 +1,9 @@
+import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
-import { Geist, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
-import Footer from "@/components/layout/Footer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -11,8 +11,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "DevBlog",
-  description: "A blog website for dev blogs",
+  title: {
+    default: "DevBlog - Where Developers Share",
+    template: "%s | DevBlog",
+  },
+  description:
+    "A social platform for developers to share posts, ideas, and knowledge.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

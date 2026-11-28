@@ -218,3 +218,19 @@ const ProfilePage = async ({ params }: Props) => {
 
 export default ProfilePage;
 export const instant = false;
+
+export async function generateMetadata({ params }: Props) {
+  const { username } = await params;
+  const [user] = await db
+    .select({ name: users.name, bio: users.bio })
+    .from(users)
+    .where(eq(users.username, username.toLowerCase()))
+    .limit(1);
+
+  if (!user) return { title: "User not found" };
+
+  return {
+    title: user.name,
+    description: user.bio || `${user.name}'s profile on DevBlog`,
+  };
+}
